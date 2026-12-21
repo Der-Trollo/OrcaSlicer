@@ -8552,6 +8552,56 @@ static std::unique_ptr<EdgeGrid::Grid> calculate_layer_edge_grid(const Layer& la
     return out;
 }
 
+// Coasting: turn the last `length` (scaled) of the paths into moves without extrusion.
+// Never takes more than half of the wall, so that short walls are not lost entirely.
+static void apply_coasting(ExtrusionPaths &paths, double length)
+{
+    double total = 0.;
+    for (const ExtrusionPath &path : paths)
+        total += path.length();
+    double remaining = std::min(length, 0.5 * total);
+    for (size_t i = paths.size(); i > 0 && remaining > SCALED_EPSILON; -- i) {
+        const double path_length = paths[i - 1].length();
+        if (path_length <= remaining + SCALED_EPSILON) {
+            paths[i - 1].set_force_no_extrusion(true);
+            remaining -= path_length;
+        } else {
+            ExtrusionPath tail = paths[i - 1];
+            tail.polyline.reverse();
+            tail.polyline.clip_end(path_length - remaining);
+            tail.polyline.reverse();
+            tail.set_force_no_extrusion(true);
+            paths[i - 1].polyline.clip_end(remaining);
+            paths.insert(paths.begin() + i, std::move(tail));
+            break;
+        }
+    }
+}
+
+static bool has_external_perimeter(const ExtrusionEntity &entity)
+{
+    auto any_external = [](const ExtrusionPaths &paths) {
+        return std::any_of(paths.begin(), paths.end(), [](const ExtrusionPath &path) { return path.role() == erExternalPerimeter; });
+    };
+    if (const auto *loop = dynamic_cast<const ExtrusionLoop*>(&entity))
+        return any_external(loop->paths);
+    if (const auto *multipath = dynamic_cast<const ExtrusionMultiPath*>(&entity))
+        return any_external(multipath->paths);
+    return entity.role() == erExternalPerimeter;
+}
+
+// Coasting applies to an inner wall that is directly followed by the adjacent outer wall.
+static bool is_coasting_candidate(const ExtrusionEntity &wall, const ExtrusionEntity &next, double max_distance)
+{
+    if (has_external_perimeter(wall) || ! has_external_perimeter(next))
+        return false;
+    const Point start = wall.first_point();
+    for (const Line &line : next.as_polyline().lines())
+        if (line.distance_to(start) <= max_distance)
+            return true;
+    return false;
+}
+
 std::string GCode::extrude_loop(const ExtrusionLoop&                       loop_ref,
                                 const std::string&                         description,
                                 double                                     speed,
@@ -8620,6 +8670,8 @@ std::string GCode::extrude_loop(const ExtrusionLoop&                       loop_
     ExtrusionPaths paths;
     loop.clip_end(clip_length, &paths);
     if (paths.empty()) return "";
+    if (m_coasting_length > 0. && ! enable_seam_slope)
+        apply_coasting(paths, scale_(m_coasting_length));
 
     // SoftFever: check loop lenght for small perimeter. 
     double small_peri_speed = -1;
@@ -8889,7 +8941,11 @@ std::string GCode::extrude_multi_path(const ExtrusionMultiPath& multipath, const
         m_multi_flow_segment_path_average_mm3_per_mm = weighted_sum_mm3_per_mm / total_multipath_length;
     // Orca: end of multipath average mm3_per_mm value calculation
 
-    for (const ExtrusionPath &path : multipath.paths){
+    ExtrusionPaths paths = multipath.paths;
+    if (m_coasting_length > 0.)
+        apply_coasting(paths, scale_(m_coasting_length));
+
+    for (const ExtrusionPath &path : paths){
         gcode += this->_extrude(path, description, speed);
         // Orca: Adaptive PA - dont adapt PA after the first pultipath extrusion is completed
         // as we have already set the PA value to the average flow over the totality of the path
@@ -8927,7 +8983,14 @@ std::string GCode::extrude_path(const ExtrusionPath& path, const std::string& de
     m_multi_flow_segment_path_pa_set = false;
     m_multi_flow_segment_path_average_mm3_per_mm = 0;
     //    description += ExtrusionEntity::role_to_string(path.role());
-    std::string gcode = this->_extrude(path, description, speed);
+    std::string gcode;
+    if (m_coasting_length > 0.) {
+        ExtrusionPaths pieces{ path };
+        apply_coasting(pieces, scale_(m_coasting_length));
+        for (const ExtrusionPath &piece : pieces)
+            gcode += this->_extrude(piece, description, speed);
+    } else
+        gcode = this->_extrude(path, description, speed);
     if (m_wipe.enable && FILAMENT_CONFIG(wipe)) {
         m_wipe.reset_path();
         m_wipe.path = path.polyline.to_polyline();
@@ -8996,11 +9059,24 @@ std::string GCode::extrude_perimeters(const Print &print, const std::vector<Obje
                     if (!waits_for_infill(ee))
                         wipe_support->append(*ee);
 
-            for (const ExtrusionEntity* ee : region.perimeters) {
+            for (size_t i = 0; i < region.perimeters.size(); ++ i) {
+                const ExtrusionEntity* ee = region.perimeters[i];
                 if (defer_unsupported && waits_for_infill(ee) != unsupported_loops_only)
                     continue;
+                m_coasting_length = 0.;
+                if (m_config.coasting_distance.value > 0. && ! m_config.spiral_mode) {
+                    size_t next = i + 1;
+                    while (next < region.perimeters.size() && defer_unsupported &&
+                           waits_for_infill(region.perimeters[next]) != unsupported_loops_only)
+                        ++ next;
+                    // "Adjacent" means within two nozzle diameters.
+                    if (next < region.perimeters.size() &&
+                        is_coasting_candidate(*ee, *region.perimeters[next], scale_(2. * EXTRUDER_CONFIG(nozzle_diameter))))
+                        m_coasting_length = m_config.coasting_distance.value;
+                }
                 gcode += this->extrude_entity(*ee, "perimeter", -1., region.perimeters,
                                              wipe_support ? &*wipe_support : nullptr);
+                m_coasting_length = 0.;
                 if (wipe_support)
                     wipe_support->append(*ee);
             }
