@@ -37,15 +37,9 @@
    "offers_part_skip": false,
    "offers_tool_switch": true,
    "printer_uses_filament_mapping": true,
-   "probed_when_silent": false,
-   "reports_tool_block": true,
    "selects_pa_entry": true,
-   "shows_chamber_temp": false,
-   "supports_extrusion_cali": false
+   "shows_chamber_temp": false
   },
-  "is_bbl_agent_printer": true,
-  "is_opcp": true,
-  "knows_own_agent": false,
   "nozzles": [
    {
     "extruder": 0,
@@ -137,15 +131,9 @@
    "offers_part_skip": false,
    "offers_tool_switch": true,
    "printer_uses_filament_mapping": true,
-   "probed_when_silent": false,
-   "reports_tool_block": true,
    "selects_pa_entry": true,
-   "shows_chamber_temp": false,
-   "supports_extrusion_cali": false
+   "shows_chamber_temp": false
   },
-  "is_bbl_agent_printer": false,
-  "is_opcp": true,
-  "knows_own_agent": false,
   "nozzles": [
    {
     "extruder": 0,
@@ -249,15 +237,9 @@
    "offers_part_skip": false,
    "offers_tool_switch": true,
    "printer_uses_filament_mapping": true,
-   "probed_when_silent": false,
-   "reports_tool_block": true,
    "selects_pa_entry": true,
-   "shows_chamber_temp": false,
-   "supports_extrusion_cali": false
+   "shows_chamber_temp": false
   },
-  "is_bbl_agent_printer": false,
-  "is_opcp": true,
-  "knows_own_agent": false,
   "nozzles": [
    {
     "extruder": 0,
@@ -362,15 +344,9 @@
    "offers_part_skip": false,
    "offers_tool_switch": true,
    "printer_uses_filament_mapping": true,
-   "probed_when_silent": false,
-   "reports_tool_block": true,
    "selects_pa_entry": true,
-   "shows_chamber_temp": false,
-   "supports_extrusion_cali": false
+   "shows_chamber_temp": false
   },
-  "is_bbl_agent_printer": false,
-  "is_opcp": true,
-  "knows_own_agent": true,
   "nozzles": [
    {
     "extruder": 0,
@@ -474,15 +450,9 @@
    "offers_part_skip": false,
    "offers_tool_switch": true,
    "printer_uses_filament_mapping": true,
-   "probed_when_silent": false,
-   "reports_tool_block": true,
    "selects_pa_entry": true,
-   "shows_chamber_temp": false,
-   "supports_extrusion_cali": false
+   "shows_chamber_temp": false
   },
-  "is_bbl_agent_printer": false,
-  "is_opcp": true,
-  "knows_own_agent": true,
   "nozzles": [
    {
     "extruder": 0,
@@ -586,15 +556,9 @@
    "offers_part_skip": false,
    "offers_tool_switch": true,
    "printer_uses_filament_mapping": true,
-   "probed_when_silent": false,
-   "reports_tool_block": true,
    "selects_pa_entry": true,
-   "shows_chamber_temp": false,
-   "supports_extrusion_cali": false
+   "shows_chamber_temp": false
   },
-  "is_bbl_agent_printer": false,
-  "is_opcp": true,
-  "knows_own_agent": true,
   "nozzles": [
    {
     "extruder": 0,
