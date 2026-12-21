@@ -38598,3 +38598,17 @@ msgstr ""
 
 #~ msgid "Only printer names with user printer presets will be displayed, and each preset you choose will be exported as a ZIP archive."
 #~ msgstr "Nur Druckernamen mit Benutzerdruckerprofilen  werden angezeigt, und jedes Profil, das Sie auswählen, wird als ZIP exportiert."
+
+# AI Translated
+msgid "Coasting distance"
+msgstr "Coasting-Länge"
+
+# AI Translated
+msgid ""
+"Stops extruding this distance before the end of the last inner wall that is printed right before the outer wall. The nozzle still follows the path, so the remaining pressure is used up and less material collects at the start of the outer wall.\n"
+"\n"
+"Set to 0 to disable."
+msgstr ""
+"Beendet die Extrusion um diese Strecke vor dem Ende der letzten Innenwand, die direkt vor der Außenwand gedruckt wird. Die Düse fährt den Weg weiter, sodass der Restdruck abgebaut wird und sich am Anfang der Außenwand weniger Material sammelt.\n"
+"\n"
+"0 schaltet die Funktion aus."
