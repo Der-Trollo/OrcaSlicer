@@ -6742,6 +6742,29 @@ void PrintConfigDef::init_fff_params()
     def->mode = comAdvanced;
     def->set_default_value(new ConfigOptionFloat(0));
 
+    def = this->add("coasting_distance_inner_walls", coFloat);
+    def->label = L("Coasting distance (other inner walls)");
+    def->category = L("Quality");
+    def->tooltip = L("Stops extruding this distance before the end of every inner wall that is not directly followed by the outer wall. "
+                     "The nozzle still follows the path, so less material is left behind where it moves on to the next line.\n\n"
+                     "Set to 0 to disable.");
+    def->sidetext = L("mm");
+    def->min = 0;
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionFloat(0));
+
+    def = this->add("coasting_distance_outer_wall", coFloat);
+    def->label = L("Coasting distance (outer wall)");
+    def->category = L("Quality");
+    def->tooltip = L("Stops extruding this distance before the end of the outer wall. "
+                     "The nozzle still follows the path, so the remaining pressure is used up before it reaches the seam. "
+                     "A value that is too large leaves a visible gap at the seam.\n\n"
+                     "Set to 0 to disable.");
+    def->sidetext = L("mm");
+    def->min = 0;
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionFloat(0));
+
     def = this->add("wipe_speed", coFloatOrPercent);
     def->label = L("Wipe speed");
     def->category = L("Speed");

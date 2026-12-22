@@ -38612,3 +38612,31 @@ msgstr ""
 "Beendet die Extrusion um diese Strecke vor dem Ende der letzten Innenwand, die direkt vor der Außenwand gedruckt wird. Die Düse fährt den Weg weiter, sodass der Restdruck abgebaut wird und sich am Anfang der Außenwand weniger Material sammelt.\n"
 "\n"
 "0 schaltet die Funktion aus."
+
+# AI Translated
+msgid "Coasting distance (other inner walls)"
+msgstr "Coasting-Länge übrige Innenwände"
+
+# AI Translated
+msgid ""
+"Stops extruding this distance before the end of every inner wall that is not directly followed by the outer wall. The nozzle still follows the path, so less material is left behind where it moves on to the next line.\n"
+"\n"
+"Set to 0 to disable."
+msgstr ""
+"Beendet die Extrusion um diese Strecke vor dem Ende jeder Innenwand, auf die nicht direkt die Außenwand folgt. Die Düse fährt den Weg weiter, sodass beim Wechsel zur nächsten Linie weniger Material liegen bleibt.\n"
+"\n"
+"0 schaltet die Funktion aus."
+
+# AI Translated
+msgid "Coasting distance (outer wall)"
+msgstr "Coasting-Länge Außenwand"
+
+# AI Translated
+msgid ""
+"Stops extruding this distance before the end of the outer wall. The nozzle still follows the path, so the remaining pressure is used up before it reaches the seam. A value that is too large leaves a visible gap at the seam.\n"
+"\n"
+"Set to 0 to disable."
+msgstr ""
+"Beendet die Extrusion um diese Strecke vor dem Ende der Außenwand. Die Düse fährt den Weg weiter, sodass der Restdruck abgebaut ist, bevor sie die Naht erreicht. Ein zu großer Wert hinterlässt eine sichtbare Lücke an der Naht.\n"
+"\n"
+"0 schaltet die Funktion aus."

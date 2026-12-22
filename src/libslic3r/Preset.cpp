@@ -1441,6 +1441,8 @@ static std::vector<std::string> s_Preset_print_options{
     "wipe_inward_distance",
     "wipe_before_external_loop",
     "coasting_distance",
+    "coasting_distance_inner_walls",
+    "coasting_distance_outer_wall",
     "bridge_density",
     "internal_bridge_density",
     "precise_outer_wall",
