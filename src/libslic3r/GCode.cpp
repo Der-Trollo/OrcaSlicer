@@ -8572,6 +8572,8 @@ static void apply_coasting(ExtrusionPaths &paths, double length)
             tail.polyline.reverse();
             tail.set_force_no_extrusion(true);
             paths[i - 1].polyline.clip_end(remaining);
+            // Both clips round on their own. The pieces have to meet exactly, or a travel is inserted.
+            tail.polyline.points.front() = paths[i - 1].polyline.points.back();
             paths.insert(paths.begin() + i, std::move(tail));
             break;
         }
