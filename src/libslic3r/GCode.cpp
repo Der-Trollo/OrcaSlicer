@@ -8578,22 +8578,22 @@ static void apply_coasting(ExtrusionPaths &paths, double length)
     }
 }
 
-static bool has_external_perimeter(const ExtrusionEntity &entity)
+static bool has_path_with_role(const ExtrusionEntity &entity, ExtrusionRole role)
 {
-    auto any_external = [](const ExtrusionPaths &paths) {
-        return std::any_of(paths.begin(), paths.end(), [](const ExtrusionPath &path) { return path.role() == erExternalPerimeter; });
+    auto any_with_role = [role](const ExtrusionPaths &paths) {
+        return std::any_of(paths.begin(), paths.end(), [role](const ExtrusionPath &path) { return path.role() == role; });
     };
     if (const auto *loop = dynamic_cast<const ExtrusionLoop*>(&entity))
-        return any_external(loop->paths);
+        return any_with_role(loop->paths);
     if (const auto *multipath = dynamic_cast<const ExtrusionMultiPath*>(&entity))
-        return any_external(multipath->paths);
-    return entity.role() == erExternalPerimeter;
+        return any_with_role(multipath->paths);
+    return entity.role() == role;
 }
 
-// Coasting applies to an inner wall that is directly followed by the adjacent outer wall.
-static bool is_coasting_candidate(const ExtrusionEntity &wall, const ExtrusionEntity &next, double max_distance)
+// An inner wall that is directly followed by the adjacent outer wall.
+static bool is_inner_wall_before_outer(const ExtrusionEntity &wall, const ExtrusionEntity &next, double max_distance)
 {
-    if (has_external_perimeter(wall) || ! has_external_perimeter(next))
+    if (has_path_with_role(wall, erExternalPerimeter) || ! has_path_with_role(next, erExternalPerimeter))
         return false;
     const Point start = wall.first_point();
     for (const Line &line : next.as_polyline().lines())
@@ -8984,7 +8984,8 @@ std::string GCode::extrude_path(const ExtrusionPath& path, const std::string& de
     m_multi_flow_segment_path_average_mm3_per_mm = 0;
     //    description += ExtrusionEntity::role_to_string(path.role());
     std::string gcode;
-    if (m_coasting_length > 0.) {
+    // Moves without extrusion, such as the one before an external loop, have nothing to coast.
+    if (m_coasting_length > 0. && ! path.is_force_no_extrusion()) {
         ExtrusionPaths pieces{ path };
         apply_coasting(pieces, scale_(m_coasting_length));
         for (const ExtrusionPath &piece : pieces)
@@ -9064,15 +9065,24 @@ std::string GCode::extrude_perimeters(const Print &print, const std::vector<Obje
                 if (defer_unsupported && waits_for_infill(ee) != unsupported_loops_only)
                     continue;
                 m_coasting_length = 0.;
-                if (m_config.coasting_distance.value > 0. && ! m_config.spiral_mode) {
-                    size_t next = i + 1;
-                    while (next < region.perimeters.size() && defer_unsupported &&
-                           waits_for_infill(region.perimeters[next]) != unsupported_loops_only)
-                        ++ next;
-                    // "Adjacent" means within two nozzle diameters.
-                    if (next < region.perimeters.size() &&
-                        is_coasting_candidate(*ee, *region.perimeters[next], scale_(2. * EXTRUDER_CONFIG(nozzle_diameter))))
-                        m_coasting_length = m_config.coasting_distance.value;
+                if (! m_config.spiral_mode) {
+                    if (has_path_with_role(*ee, erExternalPerimeter)) {
+                        // Open thin walls have no seam, coasting would only shorten them.
+                        if (ee->is_loop())
+                            m_coasting_length = m_config.coasting_distance_outer_wall.value;
+                    } else if (m_config.coasting_distance.value > 0. || m_config.coasting_distance_inner_walls.value > 0.) {
+                        size_t next = i + 1;
+                        while (next < region.perimeters.size() && defer_unsupported &&
+                               waits_for_infill(region.perimeters[next]) != unsupported_loops_only)
+                            ++ next;
+                        // "Adjacent" means within two nozzle diameters.
+                        if (next < region.perimeters.size() &&
+                            is_inner_wall_before_outer(*ee, *region.perimeters[next], scale_(2. * EXTRUDER_CONFIG(nozzle_diameter))))
+                            m_coasting_length = m_config.coasting_distance.value;
+                        // A wall that is all overhang may be an outer wall, its role does not tell.
+                        else if (has_path_with_role(*ee, erPerimeter))
+                            m_coasting_length = m_config.coasting_distance_inner_walls.value;
+                    }
                 }
                 gcode += this->extrude_entity(*ee, "perimeter", -1., region.perimeters,
                                              wipe_support ? &*wipe_support : nullptr);

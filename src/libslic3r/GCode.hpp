@@ -664,7 +664,7 @@ protected:
 
     std::string     extrude_perimeters(const Print& print, const std::vector<ObjectByExtruder::Island::Region>& by_region, bool is_first_layer, bool is_infill_first, bool unsupported_loops_only = false);
     // Coasting: length in mm at the end of the wall being extruded that is printed without
-    // extrusion. Set by extrude_perimeters() for the inner wall right before an outer wall.
+    // extrusion. Set by extrude_perimeters() from the coasting setting for that kind of wall.
     double          m_coasting_length{ 0. };
     std::string     extrude_infill(const Print& print, const std::vector<ObjectByExtruder::Island::Region>& by_region, bool ironing);
     std::string     extrude_support(const ExtrusionEntityCollection& support_fills, const ExtrusionRole support_extrusion_role);
